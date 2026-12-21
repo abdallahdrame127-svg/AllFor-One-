@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Administration — AllFor-One</title>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <script src="https://tailwindcss.com"></script>
+  <script src="https://jsdelivr.net"></script>
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #0F172A; color: #F8FAFC; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <header class="bg-slate-900 border-b border-slate-800 sticky top-0 z-40">
+    <div class="max-w-2xl mx-auto px-4 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <span class="text-xl">👑</span>
+        <div>
+          <h1 class="font-extrabold text-base text-amber-400 leading-none">AllFor-One • Super-Admin</h1>
+          <p class="text-[11px] text-slate-400 mt-1">Gestion des groupes & abonnements (200 FCFA / membre)</p>
+        </div>
+      </div>
+      <a href="index.html" class="bg-slate-800 hover:bg-slate-700 text-xs font-bold px-3.5 py-2 rounded-xl border border-slate-700">
+        ← Retour au site
+      </a>
+    </div>
+  </header>
+
+  <main id="admin-content" class="hidden flex-1 max-w-2xl w-full mx-auto px-4 py-6 space-y-6">
+
+    <div class="grid grid-cols-3 gap-3">
+      <div class="bg-slate-900 border border-slate-800 p-4 rounded-2xl text-center">
+        <span class="block text-[11px] text-slate-400">Groupes totaux</span>
+        <strong id="stat-groups" class="text-xl font-extrabold text-white mt-1 block">0</strong>
+      </div>
+      <div class="bg-slate-900 border border-slate-800 p-4 rounded-2xl text-center">
+        <span class="block text-[11px] text-slate-400">Groupes bloqués</span>
+        <strong id="stat-blocked" class="text-xl font-extrabold text-red-400 mt-1 block">0</strong>
+      </div>
+      <div class="bg-slate-900 border border-slate-800 p-4 rounded-2xl text-center">
+        <span class="block text-[11px] text-slate-400">Versements déclarés</span>
+        <strong id="stat-payments" class="text-xl font-extrabold text-emerald-400 mt-1 block">0 F</strong>
+      </div>
+    </div>
+
+    <section class="space-y-3">
+      <h2 class="text-xs font-extrabold uppercase tracking-wider text-amber-400">💸 Versements Wave signalés par les chefs</h2>
+      <div id="payments-list" class="space-y-2.5">
+        <p class="text-xs text-slate-500">Chargement des paiements...</p>
+      </div>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="text-xs font-extrabold uppercase tracking-wider text-emerald-400">🛡️ Contrôle des groupes (1er mois offert)</h2>
+      <div id="all-groups-list" class="space-y-3">
+        <p class="text-xs text-slate-500">Chargement des groupes...</p>
+      </div>
+    </section>
+
+  </main>
+
+  <div id="access-denied" class="hidden flex-1 flex items-center justify-center p-6 text-center">
+    <div class="bg-slate-900 border border-red-500/30 p-6 rounded-3xl max-w-sm space-y-3">
+      <div class="text-3xl">⛔</div>
+      <h2 class="font-extrabold text-red-400">Accès strictement réservé</h2>
+      <p class="text-xs text-slate-400">Ce compte n'a pas les droits d'administrateur AllFor-One.</p>
+      <a href="index.html" class="inline-block bg-slate-800 text-white text-xs font-bold px-4 py-2.5 rounded-xl mt-2">Retourner à l'accueil</a>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = 'https://supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_tRwGKQacXXE-kMoK6Bu7gA_RUdBTUjM';
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    async function checkAdmin() {
+      const { data: { session } } = await sb.auth.getSession();
+      if (!session) {
+        document.getElementById('access-denied').classList.remove('hidden');
+        return;
+      }
+
+      const { data: profile } = await sb.from('profils').select('is_super_admin').eq('id', session.user.id).single();
+      if (!profile || !profile.is_super_admin) {
+        document.getElementById('access-denied').classList.remove('hidden');
+        return;
+      }
+
+      document.getElementById('admin-content').classList.remove('hidden');
+      loadDashboard();
+    }
+
+    async function loadDashboard() {
+      const { data: groups } = await sb.from('groupes')
+        .select('*, profils(prenom, nom, email), membres_groupe(count)')
+        .order('created_at', { ascending: false });
+
+      const { data: payments } = await sb.from('paiements_abonnement')
+        .select('*, groupes(nom), profils(prenom, nom)')
+        .order('created_at', { ascending: false });
+
+      document.getElementById('stat-groups').textContent = groups ? groups.length : 0;
+      document.getElementById('stat-blocked').textContent = groups ? groups.filter(g => g.est_bloque).length : 0;
+      const totalF = payments ? payments.reduce((acc, p) => acc + p.montant_total, 0) : 0;
+      document.getElementById('stat-payments').textContent = totalF.toLocaleString() + ' F';
+
+      const payContainer = document.getElementById('payments-list');
+      if (!payments || payments.length === 0) {
+        payContainer.innerHTML = `<p class="text-xs text-slate-500 bg-slate-900 p-4 rounded-2xl border border-slate-800">Aucun versement déclaré pour le moment.</p>`;
+      } else {
+        payContainer.innerHTML = payments.map(p => `
+          <div class="bg-slate-900 border border-slate-800 p-4 rounded-2xl flex items-center justify-between">
+            <div>
+              <p class="font-bold text-sm text-white">${p.groupes ? p.groupes.nom : 'Groupe'}</p>
+              <p class="text-[11px] text-slate-400">Chef : ${p.profils.prenom} ${p.profils.nom} • ${p.nb_membres} membres</p>
+              <p class="text-[10px] text-slate-500 mt-0.5">${new Date(p.created_at).toLocaleDateString('fr-FR')}</p>
+            </div>
+            <div class="text-right">
+              <span class="block font-extrabold text-emerald-400 text-sm">+${p.montant_total.toLocaleString()} FCFA</span>
+              <span class="inline-block text-[10px] bg-emerald-500/10 text-emerald-400 px-2 py-0.5 rounded-full mt-1">Déclaré Wave</span>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      const grpContainer = document.getElementById('all-groups-list');
+      if (!groups || groups.length === 0) {
+        grpContainer.innerHTML = `<p class="text-xs text-slate-500">Aucun groupe créé.</p>`;
+      } else {
+        grpContainer.innerHTML = groups.map(g => {
+          const nbMembres = g.membres_groupe[0] ? g.membres_groupe[0].count : 0;
+          const duMensuel = nbMembres * 200;
+          const dateCreation = new Date(g.created_at);
+          const joursEcoules = Math.floor((new Date() - dateCreation) / (1000 * 60 * 60 * 24));
+          const essaiGratuit = joursEcoules <= 30;
+
+          return `
+            <div class="bg-slate-900 border ${g.est_bloque ? 'border-red-500/50' : 'border-slate-800'} p-4 rounded-2xl space-y-3">
+              <div class="flex justify-between items-start">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <h3 class="font-extrabold text-sm text-white">${g.nom}</h3>
+                    ${essaiGratuit ? `<span class="text-[10px] bg-amber-500/20 text-amber-300 px-2 py-0.5 rounded-full font-bold">1er mois gratuit (${30 - joursEcoules}j restants)</span>` : ''}
+                  </div>
+                  <p class="text-xs text-slate-400 mt-1">Chef : ${g.profils.prenom} ${g.profils.nom} (Wave : ${g.wave_chef})</p>
+                  <p class="text-xs text-slate-400">Membres : <strong class="text-white">${nbMembres}</strong> • Cotisation due : <strong class="text-amber-400">${duMensuel.toLocaleString()} FCFA/mois</strong></p>
+                </div>
+                <span class="text-[10px] font-extrabold px-2.5 py-1 rounded-full ${g.est_bloque ? 'bg-red-500/20 text-red-400' : 'bg-emerald-500/20 text-emerald-400'}">
+                  ${g.est_bloque ? '🔒 Bloqué' : '✅ Actif'}
+                </span>
+              </div>
+
+              <button onclick="toggleBlockGroup('${g.id}', ${!g.est_bloque})" class="w-full py-2.5 rounded-xl text-xs font-extrabold transition ${g.est_bloque ? 'bg-emerald-600 hover:bg-emerald-500 text-white' : 'bg-red-600/20 hover:bg-red-600 text-red-400 hover:text-white border border-red-500/30'}">
+                ${g.est_bloque ? '🔓 Débloquer ce groupe (Paiement reçu)' : '🔒 Bloquer ce groupe (Abonnement impayé)'}
+              </button>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    async function toggleBlockGroup(groupId, newState) {
+      await sb.from('groupes').update({ est_bloque: newState }).eq('id', groupId);
+      loadDashboard();
+    }
+
+    checkAdmin();
+  </script>
+</body>
+</html>
