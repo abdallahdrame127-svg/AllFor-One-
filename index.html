@@ -1,36 +1,777 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>AllForOne</title>
-  <link rel="manifest" href="manifest.json">
-  <meta name="theme-color" content="#10b981">
-  <style>
-    body {
-      margin: 0;
-      font-family: system-ui, sans-serif;
-      background-color: #0f172a;
-      color: #ffffff;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      height: 100vh;
-      text-align: center;
-    }
-    h1 { color: #10b981; margin-bottom: 8px; }
-    p { color: #94a3b8; }
-  </style>
-</head>
-<body>
-  <h1>AllForOne</h1>
-  <p>La base est prête et installée !</p>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#065F46" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>AllFor-One — L'entraide médicale, discrète et solidaire</title>
+  <link rel="manifest" href="manifest.json" />
+  
+  <!-- Police moderne Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://googleapis.com">
+  <link rel="preconnect" href="https://gstatic.com" crossorigin>
+  <link href="https://googleapis.com" rel="stylesheet">
+  
+  <!-- Tailwind CSS -->
+  <script src="https://tailwindcss.com"></script>
+  <!-- SDK Supabase -->
+  <script src="https://jsdelivr.net"></script>
 
   <script>
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('sw.js');
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Plus Jakarta Sans', 'sans-serif'] },
+          colors: {
+            emeraldbrand: {
+              50: '#ECFDF5',
+              100: '#D1FAE5',
+              500: '#10B981',
+              600: '#059669',
+              700: '#047857',
+              800: '#065F46',
+              900: '#064E3B',
+            },
+            amberwarm: {
+              400: '#FBBF24',
+              500: '#F59E0B',
+              600: '#D97706',
+            }
+          },
+          boxShadow: {
+            'soft': '0 10px 25px -5px rgba(6, 78, 59, 0.08), 0 8px 10px -6px rgba(6, 78, 59, 0.04)',
+          }
+        }
+      }
     }
+  </script>
+
+  <style>
+    body { 
+      -webkit-tap-highlight-color: transparent; 
+      background-color: #F4F7F6;
+      background-image: radial-gradient(#CBD5E1 0.6px, transparent 0.6px);
+      background-size: 16px 16px;
+    }
+    .glass-header {
+      background: linear-gradient(135deg, #065F46 0%, #047857 100%);
+      backdrop-filter: blur(12px);
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.25s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col selection:bg-emeraldbrand-500 selection:text-white">
+
+  <!-- ================= EN-TÊTE & IDENTITÉ VISUELLE ================= -->
+  <header class="glass-header text-white shadow-lg sticky top-0 z-40">
+    <div class="max-w-lg mx-auto px-4 py-3.5 flex items-center justify-between">
+      <div class="flex items-center gap-3 cursor-pointer" onclick="showPage('home')">
+        
+        <!-- LOGO SYMBOLIQUE HAUTE PRÉCISION (SVG) -->
+        <div class="w-11 h-11 bg-white rounded-2xl flex items-center justify-center shadow-md p-1.5 shrink-0 border border-emeraldbrand-100">
+          <svg viewBox="0 0 80 80" fill="none" xmlns="http://w3.org" class="w-full h-full">
+            <defs>
+              <linearGradient id="shieldGrad" x1="12" y1="8" x2="68" y2="72" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#059669"/>
+                <stop offset="1" stop-color="#064E3B"/>
+              </linearGradient>
+              <linearGradient id="goldRing" x1="20" y1="20" x2="60" y2="60" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#FBBF24"/>
+                <stop offset="1" stop-color="#D97706"/>
+              </linearGradient>
+            </defs>
+            <path d="M40 6L12 18.5V38C12 56.5 23.8 72.4 40 76.5C56.2 72.4 68 56.5 68 38V18.5L40 6Z" fill="url(#shieldGrad)"/>
+            <path d="M40 12L18 22V38C18 52.8 27.4 65.6 40 69.2C52.6 65.6 62 52.8 62 38V22L40 12Z" stroke="#34D399" stroke-opacity="0.35" stroke-width="1.5"/>
+            <circle cx="40" cy="40" r="17" stroke="url(#goldRing)" stroke-width="3" stroke-linecap="round" stroke-dasharray="22 6"/>
+            <rect x="36" y="28" width="8" height="24" rx="2.5" fill="#FFFFFF"/>
+            <rect x="28" y="36" width="24" height="8" rx="2.5" fill="#FFFFFF"/>
+            <circle cx="40" cy="40" r="2.5" fill="#F59E0B"/>
+          </svg>
+        </div>
+
+        <div>
+          <div class="flex items-center gap-1.5">
+            <h1 class="font-extrabold text-xl tracking-tight leading-none text-white">AllFor-One</h1>
+            <span class="w-2 h-2 rounded-full bg-amberwarm-400 animate-pulse"></span>
+          </div>
+          <p class="text-[11px] text-emeraldbrand-100 font-medium mt-1 tracking-wide">« Un pour tous, la santé pour chacun »</p>
+        </div>
+      </div>
+
+      <div id="user-badge" class="hidden flex items-center gap-2">
+        <div class="text-right hidden sm:block">
+          <span class="block text-[9px] uppercase tracking-wider text-emeraldbrand-200">Votre pseudo</span>
+          <span id="nav-pseudo" class="text-xs font-bold text-white"></span>
+        </div>
+        <button onclick="logout()" title="Déconnexion" class="p-2 rounded-xl bg-emeraldbrand-900/60 hover:bg-red-600 text-white border border-white/10 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= CORPS DE L'APPLICATION ================= -->
+  <main class="flex-1 max-w-lg w-full mx-auto px-4 py-6">
+
+    <!-- NOTIFICATION FLOTTANTE (TOAST) -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden bg-slate-900/95 backdrop-blur text-white text-xs font-semibold px-5 py-3.5 rounded-2xl shadow-2xl border border-slate-700 max-w-xs text-center animate-fade-in"></div>
+
+    <!-- ========================================================= -->
+    <!-- PAGE 1 : ACCUEIL (CONNEXION & CHOIX DU GROUPE)            -->
+    <!-- ========================================================= -->
+    <section id="page-home" class="space-y-6 animate-fade-in">
+      
+      <div class="bg-gradient-to-br from-emeraldbrand-800 via-emeraldbrand-700 to-teal-800 rounded-3xl p-6 text-white shadow-soft relative overflow-hidden border border-emeraldbrand-600/40">
+        <div class="relative z-10 space-y-2.5">
+          <div class="inline-flex items-center gap-1.5 bg-white/15 backdrop-blur-md border border-white/20 text-amberwarm-400 text-[10px] font-bold uppercase tracking-wider px-3 py-1 rounded-full">
+            <span>🛡️</span> Entraide 100% Anonyme
+          </div>
+          <h2 class="text-xl font-extrabold leading-snug">L'entraide médicale, discrète et solidaire.</h2>
+          <p class="text-emeraldbrand-50 text-xs leading-relaxed opacity-90">
+            Partagez une ordonnance ou une consultation sans exposer votre identité. Seul votre chef de groupe vérifie et débloque la cagnotte.
+          </p>
+        </div>
+        <div class="absolute -right-8 -bottom-8 w-36 h-36 rounded-full bg-emeraldbrand-500/20 blur-xl"></div>
+      </div>
+
+      <!-- ZONE 1A : FORMULAIRES CONNEXION / INSCRIPTION -->
+      <div id="auth-section" class="bg-white rounded-3xl p-6 shadow-soft border border-slate-200/70">
+        <div class="flex bg-slate-100 p-1 rounded-xl mb-5">
+          <button id="tab-login" onclick="switchAuthTab('login')" class="flex-1 py-2 text-xs font-bold rounded-lg bg-white text-emeraldbrand-800 shadow-sm transition">Connexion</button>
+          <button id="tab-register" onclick="switchAuthTab('register')" class="flex-1 py-2 text-xs font-semibold rounded-lg text-slate-500 transition">Inscription</button>
+        </div>
+
+        <form id="form-login" onsubmit="handleLogin(event)" class="space-y-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">Adresse Email</label>
+            <input type="email" id="login-email" required placeholder="votre@email.com" class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50/50 text-sm focus:bg-white focus:ring-2 focus:ring-emeraldbrand-500 outline-none transition" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">Mot de passe</label>
+            <input type="password" id="login-password" required placeholder="••••••••" class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50/50 text-sm focus:bg-white focus:ring-2 focus:ring-emeraldbrand-500 outline-none transition" />
+          </div>
+          <button type="submit" class="w-full bg-emeraldbrand-700 hover:bg-emeraldbrand-800 text-white font-bold py-3.5 rounded-xl text-sm shadow-md transition active:scale-[0.99]">
+            Accéder à mon espace
+          </button>
+        </form>
+
+        <form id="form-register" onsubmit="handleRegister(event)" class="space-y-4 hidden">
+          <div class="bg-emeraldbrand-50 border border-emeraldbrand-200/80 rounded-2xl p-3.5 text-xs text-emeraldbrand-900 leading-relaxed">
+            🔒 <strong>Anonymat protégé :</strong> Vos prénom, nom et email ne seront visibles <u>que par votre chef de groupe</u>. Le système vous attribue automatiquement un pseudonyme secret pour les autres membres.
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Prénom</label>
+              <input type="text" id="reg-prenom" required placeholder="Aminata" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-sm focus:bg-white focus:ring-2 focus:ring-emeraldbrand-500 outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Nom</label>
+              <input type="text" id="reg-nom" required placeholder="Ndiaye" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-sm focus:bg-white focus:ring-2 focus:ring-emeraldbrand-500 outline-none" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Adresse Email</label>
+            <input type="email" id="reg-email" required placeholder="aminata@email.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-sm focus:bg-white focus:ring-2 focus:ring-emeraldbrand-500 outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Mot de passe (6 caractères min.)</label>
+            <input type="password" id="reg-password" minlength="6" required placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-sm focus:bg-white focus:ring-2 focus:ring-emeraldbrand-500 outline-none" />
+          </div>
+          <button type="submit" class="w-full bg-emeraldbrand-700 hover:bg-emeraldbrand-800 text-white font-bold py-3.5 rounded-xl text-sm shadow-md transition active:scale-[0.99]">
+            Créer mon compte et générer mon pseudo
+          </button>
+        </form>
+      </div>
+
+      <!-- ZONE 1B : LES 2 BOUTONS PRINCIPAUX (SI CONNECTÉ) -->
+      <div id="actions-section" class="hidden space-y-5">
+        
+        <div class="bg-white px-4 py-3 rounded-2xl border border-slate-200/80 flex items-center justify-between shadow-sm">
+          <span class="text-xs text-slate-500 font-medium">Votre identité publique :</span>
+          <span id="card-pseudo" class="text-xs font-extrabold text-emeraldbrand-800 bg-emeraldbrand-50 px-3 py-1 rounded-full border border-emeraldbrand-200"></span>
+        </div>
+
+        <div id="admin-banner" class="hidden">
+          <a href="admin.html" class="block w-full bg-slate-900 hover:bg-slate-800 text-amberwarm-400 font-bold text-center py-3.5 rounded-2xl text-xs shadow-lg border border-amberwarm-500/30 transition">
+            👑 Ouvrir mon Tableau de Bord Administrateur
+          </a>
+        </div>
+
+        <div class="grid grid-cols-1 gap-4">
+          <button onclick="openModal('modal-create-group')" class="group bg-white hover:bg-emeraldbrand-50/60 border-2 border-emeraldbrand-600 rounded-3xl p-5 text-left shadow-soft transition flex items-center justify-between active:scale-[0.99]">
+            <div class="pr-3">
+              <span class="inline-block bg-amberwarm-400/20 text-amberwarm-600 text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full mb-1.5">1er mois offert</span>
+              <h3 class="text-base font-extrabold text-slate-900">Créer un groupe</h3>
+              <p class="text-xs text-slate-500 mt-1 leading-relaxed">Devenez chef de groupe, recevez un code à partager sur WhatsApp et gérez les cagnottes.</p>
+            </div>
+            <div class="w-12 h-12 rounded-2xl bg-emeraldbrand-700 text-white flex items-center justify-center shrink-0 shadow-md group-hover:scale-105 transition">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
+            </div>
+          </button>
+
+          <button onclick="openModal('modal-join-group')" class="group bg-white hover:bg-slate-50 border border-slate-200 rounded-3xl p-5 text-left shadow-soft transition flex items-center justify-between active:scale-[0.99]">
+            <div class="pr-3">
+              <h3 class="text-base font-extrabold text-slate-900">Rejoindre un groupe</h3>
+              <p class="text-xs text-slate-500 mt-1 leading-relaxed">Saisissez le code secret reçu par message pour entrer dans votre cercle solidaire.</p>
+            </div>
+            <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-700 flex items-center justify-center shrink-0 group-hover:bg-emeraldbrand-700 group-hover:text-white transition">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/></svg>
+            </div>
+          </button>
+        </div>
+
+        <div class="pt-2">
+          <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-3 px-1">Mes cercles solidaires</h4>
+          <div id="my-groups-list" class="space-y-3">
+            <p class="text-xs text-slate-400 italic text-center py-4">Chargement de vos groupes...</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- PAGE 2 : ESPACE INTÉRIEUR DU GROUPE                       -->
+    <!-- ========================================================= -->
+    <section id="page-group" class="hidden space-y-5 animate-fade-in">
+      
+      <div class="bg-white rounded-3xl p-5 shadow-soft border border-slate-200/80">
+        <div class="flex items-center justify-between mb-3">
+          <button onclick="showPage('home')" class="text-xs font-bold text-slate-500 hover:text-emeraldbrand-700 flex items-center gap-1 transition">
+            ← Accueil
+          </button>
+          <span id="group-role-badge" class="text-[11px] font-extrabold px-3 py-1 rounded-full"></span>
+        </div>
+
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <h2 id="group-title" class="text-lg font-extrabold text-slate-900 leading-tight">Nom du groupe</h2>
+            <p class="text-xs text-slate-500 mt-1">Chef de groupe : <span id="group-chef-name" class="font-bold text-slate-700"></span></p>
+          </div>
+          <button onclick="shareGroupWhatsApp()" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 shrink-0 transition">
+            <span>Code: <strong id="group-code-display" class="font-mono"></strong></span>
+            <svg class="w-4 h-4 text-emerald-600" fill="currentColor" viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92c0-1.61-1.31-2.92-2.92-2.92z"/></svg>
+          </button>
+        </div>
+
+        <div id="chef-sub-bar" class="hidden mt-4 pt-3.5 border-t border-slate-100 flex items-center justify-between gap-2">
+          <div class="text-[11px] text-slate-600">
+            Cotisation : <strong>200 FCFA / membre</strong>
+          </div>
+          <button onclick="openModal('modal-subscription')" class="bg-amberwarm-500 hover:bg-amberwarm-600 text-slate-950 font-extrabold text-xs px-3.5 py-2 rounded-xl shadow-sm transition">
+            💳 Verser l'abonnement
+          </button>
+        </div>
+      </div>
+
+      <div id="group-blocked-screen" class="hidden bg-red-50 border border-red-200 rounded-3xl p-6 text-center space-y-3">
+        <div class="w-12 h-12 bg-red-100 text-red-600 rounded-2xl flex items-center justify-center mx-auto text-xl">🔒</div>
+        <h3 class="font-extrabold text-red-900">Groupe temporairement bloqué</h3>
+        <p class="text-xs text-red-700 leading-relaxed">L'abonnement mensuel de ce groupe (200 FCFA / membre) n'a pas encore été réglé. Le chef de groupe doit effectuer le versement pour réactiver l'accès.</p>
+      </div>
+
+      <div id="group-active-content" class="space-y-4">
+        
+        <button onclick="openModal('modal-new-request')" class="w-full bg-emeraldbrand-700 hover:bg-emeraldbrand-800 text-white font-bold py-3.5 rounded-2xl text-sm shadow-md flex items-center justify-center gap-2 transition active:scale-[0.99]">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
+          <span>Déposer une ordonnance / consultation</span>
+        </button>
+
+        <div class="flex bg-slate-200/80 p-1 rounded-2xl text-xs font-bold">
+          <button onclick="switchGroupTab('cagnottes')" id="gtab-cagnottes" class="flex-1 py-2.5 rounded-xl bg-white text-emeraldbrand-800 shadow-sm transition">Cagnottes</button>
+          <button onclick="switchGroupTab('annonces')" id="gtab-annonces" class="flex-1 py-2.5 rounded-xl text-slate-600 transition">Annonces <span id="pending-count" class="hidden bg-red-500 text-white text-[10px] px-1.5 py-0.5 rounded-full ml-1">0</span></button>
+          <button onclick="switchGroupTab('membres')" id="gtab-membres" class="flex-1 py-2.5 rounded-xl text-slate-600 transition">Membres & Points</button>
+        </div>
+
+        <div id="view-cagnottes" class="space-y-4">
+          <div id="cagnottes-list" class="space-y-4"></div>
+        </div>
+
+        <div id="view-annonces" class="hidden space-y-3">
+          <div id="annonces-list" class="space-y-3"></div>
+        </div>
+
+        <div id="view-membres" class="hidden space-y-3">
+          <div class="bg-amber-50 border border-amber-200/80 rounded-2xl p-3.5 text-xs text-amber-900 leading-relaxed">
+            ⭐ <strong>Points de mérite :</strong> 50 points attribués par tranche de 100 FCFA versés. Les membres sont 100% anonymes entre eux.
+          </div>
+          <div id="membres-list" class="space-y-2.5"></div>
+        </div>
+
+      </div>
+    </section>
+  </main>
+
+  <!-- ================= MODALES INTERACTIVES ================= -->
+
+  <div id="modal-create-group" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl animate-fade-in">
+      <h3 class="text-lg font-extrabold text-slate-900">Créer un groupe solidaire</h3>
+      <form onsubmit="createGroup(event)" class="space-y-4">
+        <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Nom du groupe</label>
+          <input type="text" id="new-group-name" required placeholder="Ex: Solidarité Quartier, Famille..." class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-emeraldbrand-500 outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Votre numéro Wave (réception des dons)</label>
+          <input type="tel" id="new-group-wave" required placeholder="77 000 00 00" class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-emeraldbrand-500 outline-none" />
+        </div>
+        <div class="flex gap-2.5 pt-2">
+          <button type="button" onclick="closeModal('modal-create-group')" class="flex-1 py-3 rounded-xl border border-slate-200 text-xs font-bold text-slate-600">Annuler</button>
+          <button type="submit" class="flex-1 py-3 rounded-xl bg-emeraldbrand-700 text-white text-xs font-bold shadow">Créer le groupe</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="modal-join-group" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl animate-fade-in">
+      <h3 class="text-lg font-extrabold text-slate-900">Rejoindre un groupe</h3>
+      <form onsubmit="joinGroup(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Code du groupe (partagé sur WhatsApp)</label>
+          <input type="text" id="join-group-code" required placeholder="EX: A4O-942" class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm uppercase font-mono focus:ring-2 focus:ring-emeraldbrand-500 outline-none" />
+        </div>
+        <div class="flex gap-2.5 pt-2">
+          <button type="button" onclick="closeModal('modal-join-group')" class="flex-1 py-3 rounded-xl border border-slate-200 text-xs font-bold text-slate-600">Annuler</button>
+          <button type="submit" class="flex-1 py-3 rounded-xl bg-emeraldbrand-700 text-white text-xs font-bold shadow">Entrer dans le groupe</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="modal-new-request" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto animate-fade-in">
+      <h3 class="text-lg font-extrabold text-slate-900">Déposer une annonce médicale</h3>
+      <form onsubmit="submitMedicalRequest(event)" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Nature de la demande</label>
+          <select id="req-type" onchange="toggleOrdonnanceFields()" class="w-full px-3.5 py-3 rounded-xl border border-slate-200 text-sm bg-white">
+            <option value="ordonnance">💊 Ordonnance (Photo + N° Pharmacien)</option>
+            <option value="consultation">🩺 Consultation médicale (Annonce écrite)</option>
+          </select>
+        </div>
+        <div id="ordonnance-fields" class="space-y-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Photo de l'ordonnance</label>
+            <input type="file" id="req-photo" accept="image/*" class="w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:bg-emeraldbrand-50 file:text-emeraldbrand-700 file:font-bold" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Téléphone du pharmacien</label>
+            <input type="tel" id="req-pharma-phone" placeholder="77 000 00 00" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Montant nécessaire (FCFA)</label>
+          <input type="number" id="req-amount" required min="500" step="100" placeholder="10000" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Brève description de la situation</label>
+          <textarea id="req-desc" rows="3" required placeholder="Expliquez brièvement votre situation (votre anonymat est préservé)..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm"></textarea>
+        </div>
+        <div class="flex gap-2.5 pt-2">
+          <button type="button" onclick="closeModal('modal-new-request')" class="flex-1 py-3 rounded-xl border border-slate-200 text-xs font-bold text-slate-600">Annuler</button>
+          <button type="submit" class="flex-1 py-3 rounded-xl bg-emeraldbrand-700 text-white text-xs font-bold shadow">Publier l'annonce</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="modal-subscription" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl animate-fade-in">
+      <h3 class="text-lg font-extrabold text-slate-900">Abonnement mensuel du groupe</h3>
+      <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 text-xs space-y-2.5 leading-relaxed">
+        <p>Calcul : <strong>200 FCFA × <span id="sub-member-count">0</span> membres = <span id="sub-total-amount" class="text-emeraldbrand-700 font-extrabold text-sm">0</span> FCFA</strong></p>
+        <p>1. Collectez les 200 FCFA auprès des membres et envoyez le total sur le compte <strong>Wave</strong> d'AllFor-One :</p>
+        <div class="bg-white border border-slate-200 rounded-xl p-2.5 text-center font-mono font-extrabold text-base text-slate-900 select-all">
+          76 152 65 46
+        </div>
+        <p>2. Cliquez sur <strong>Verser</strong> ci-dessous pour signaler votre paiement à l'administrateur.</p>
+      </div>
+      <div class="flex gap-2.5 pt-2">
+        <button type="button" onclick="closeModal('modal-subscription')" class="flex-1 py-3 rounded-xl border border-slate-200 text-xs font-bold text-slate-600">Fermer</button>
+        <button type="button" onclick="declareSubscriptionPayment()" class="flex-1 py-3 rounded-xl bg-amberwarm-500 text-slate-950 text-xs font-extrabold shadow">✅ Verser</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = 'https://supabase.co';
+    const SUPABASE_ANON_KEY = 'TA-CLE-ANON-PUBLIQUE';
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    let currentUser = null;
+    let currentProfile = null;
+    let activeGroup = null;
+    let isGroupChef = false;
+
+    function generatePseudo() {
+      const noms = ['Baobab', 'Colombe', 'Étoile', 'Source', 'Phare', 'Cœur', 'Oasis', 'Horizon'];
+      const adjs = ['Solidaire', 'Discret', 'Bienveillant', 'Fraternel', 'Lumineux', 'Serein', 'Généreux'];
+      const code = Math.floor(100 + Math.random() * 900);
+      return `${noms[Math.floor(Math.random() * noms.length)]}${adjs[Math.floor(Math.random() * adjs.length)]}_${code}`;
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      setTimeout(() => t.classList.add('hidden'), 3500);
+    }
+
+    function showPage(page) {
+      document.getElementById('page-home').classList.toggle('hidden', page !== 'home');
+      document.getElementById('page-group').classList.toggle('hidden', page !== 'group');
+      if (page === 'home' && currentUser) loadMyGroups();
+    }
+
+    function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+    function switchAuthTab(tab) {
+      document.getElementById('form-login').classList.toggle('hidden', tab !== 'login');
+      document.getElementById('form-register').classList.toggle('hidden', tab !== 'register');
+      document.getElementById('tab-login').className = tab === 'login' ? 'flex-1 py-2 text-xs font-bold rounded-lg bg-white text-emeraldbrand-800 shadow-sm transition' : 'flex-1 py-2 text-xs font-semibold rounded-lg text-slate-500 transition';
+      document.getElementById('tab-register').className = tab === 'register' ? 'flex-1 py-2 text-xs font-bold rounded-lg bg-white text-emeraldbrand-800 shadow-sm transition' : 'flex-1 py-2 text-xs font-semibold rounded-lg text-slate-500 transition';
+    }
+
+    function toggleOrdonnanceFields() {
+      const isOrd = document.getElementById('req-type').value === 'ordonnance';
+      document.getElementById('ordonnance-fields').classList.toggle('hidden', !isOrd);
+    }
+
+    async function initAuth() {
+      const { data: { session } } = await sb.auth.getSession();
+      if (session) {
+        currentUser = session.user;
+        await loadProfile();
+      }
+    }
+
+    async function handleRegister(e) {
+      e.preventDefault();
+      const prenom = document.getElementById('reg-prenom').value.trim();
+      const nom = document.getElementById('reg-nom').value.trim();
+      const email = document.getElementById('reg-email').value.trim();
+      const password = document.getElementById('reg-password').value;
+      const pseudo = generatePseudo();
+
+      const { data, error } = await sb.auth.signUp({ email, password });
+      if (error) return showToast("Erreur : " + error.message);
+
+      if (data.user) {
+        await sb.from('profils').insert([{ id: data.user.id, prenom, nom, email, pseudo }]);
+        currentUser = data.user;
+        showToast(`Compte créé ! Votre pseudo secret est ${pseudo}`);
+        await loadProfile();
+      }
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('login-email').value.trim();
+      const password = document.getElementById('login-password').value;
+
+      const { data, error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) return showToast("Email ou mot de passe incorrect.");
+      currentUser = data.user;
+      await loadProfile();
+    }
+
+    async function logout() {
+      await sb.auth.signOut();
+      location.reload();
+    }
+
+    async function loadProfile() {
+      const { data } = await sb.from('profils').select('*').eq('id', currentUser.id).single();
+      if (data) {
+        currentProfile = data;
+        document.getElementById('auth-section').classList.add('hidden');
+        document.getElementById('actions-section').classList.remove('hidden');
+        document.getElementById('user-badge').classList.remove('hidden');
+        document.getElementById('nav-pseudo').textContent = data.pseudo;
+        document.getElementById('card-pseudo').textContent = data.pseudo;
+        if (data.is_super_admin) document.getElementById('admin-banner').classList.remove('hidden');
+        loadMyGroups();
+      }
+    }
+
+    async function createGroup(e) {
+      e.preventDefault();
+      const nom = document.getElementById('new-group-name').value.trim();
+      const wave_chef = document.getElementById('new-group-wave').value.trim();
+      const code = 'A4O-' + Math.random().toString(36).substring(2, 6).toUpperCase();
+
+      const { data: grp, error } = await sb.from('groupes').insert([{
+        nom, code_invitation: code, chef_id: currentUser.id, wave_chef
+      }]).select().single();
+
+      if (error) return showToast("Erreur lors de la création.");
+
+      await sb.from('membres_groupe').insert([{ groupe_id: grp.id, user_id: currentUser.id, points_merite: 0 }]);
+      closeModal('modal-create-group');
+      showToast(`Groupe créé ! Code à partager : ${code}`);
+      openGroup(grp.id);
+    }
+
+    async function joinGroup(e) {
+      e.preventDefault();
+      const code = document.getElementById('join-group-code').value.trim().toUpperCase();
+      const { data: grp } = await sb.from('groupes').select('*').eq('code_invitation', code).single();
+
+      if (!grp) return showToast("Code invalide ou groupe introuvable.");
+
+      const { error } = await sb.from('membres_groupe').insert([{ groupe_id: grp.id, user_id: currentUser.id }]);
+      if (error && error.code !== '23505') return showToast("Impossible de rejoindre.");
+
+      closeModal('modal-join-group');
+      openGroup(grp.id);
+    }
+
+    async function loadMyGroups() {
+      const { data } = await sb.from('membres_groupe').select('groupe_id, groupes(*)').eq('user_id', currentUser.id);
+      const container = document.getElementById('my-groups-list');
+      if (!data || data.length === 0) {
+        container.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">Vous n'avez pas encore rejoint de groupe.</p>`;
+        return;
+      }
+      container.innerHTML = data.map(item => {
+        const g = item.groupes;
+        const chef = g.chef_id === currentUser.id;
+        return `
+          <div onclick="openGroup('${g.id}')" class="bg-white p-4 rounded-2xl border border-slate-200 hover:border-emeraldbrand-500 cursor-pointer flex items-center justify-between shadow-sm transition">
+            <div>
+              <h5 class="font-bold text-sm text-slate-900">${g.nom}</h5>
+              <span class="text-[11px] font-mono text-slate-400">Code : ${g.code_invitation}</span>
+            </div>
+            <span class="text-[10px] font-extrabold px-3 py-1 rounded-full ${chef ? 'bg-amber-100 text-amber-800' : 'bg-emeraldbrand-50 text-emeraldbrand-700'}">
+              ${chef ? '👑 Chef' : 'Membre'}
+            </span>
+          </div>`;
+      }).join('');
+    }
+
+    async function openGroup(groupId) {
+      const { data: grp } = await sb.from('groupes').select('*, profils(prenom, nom)').eq('id', groupId).single();
+      if (!grp) return;
+
+      activeGroup = grp;
+      isGroupChef = (grp.chef_id === currentUser.id);
+
+      document.getElementById('group-title').textContent = grp.nom;
+      document.getElementById('group-chef-name').textContent = `${grp.profils.prenom} ${grp.profils.nom} (Wave : ${grp.wave_chef})`;
+      document.getElementById('group-code-display').textContent = grp.code_invitation;
+
+      const roleBadge = document.getElementById('group-role-badge');
+      roleBadge.textContent = isGroupChef ? '👑 Chef de groupe' : '🛡️ Membre anonyme';
+      roleBadge.className = isGroupChef ? 'text-[11px] font-extrabold px-3 py-1 rounded-full bg-amber-100 text-amber-800' : 'text-[11px] font-extrabold px-3 py-1 rounded-full bg-emeraldbrand-100 text-emeraldbrand-800';
+
+      document.getElementById('chef-sub-bar').classList.toggle('hidden', !isGroupChef);
+      document.getElementById('group-blocked-screen').classList.toggle('hidden', !grp.est_bloque);
+      document.getElementById('group-active-content').classList.toggle('hidden', grp.est_bloque);
+
+      showPage('group');
+      if (!grp.est_bloque) refreshGroupData();
+    }
+
+    function shareGroupWhatsApp() {
+      const msg = encodeURIComponent(`Rejoins notre groupe d'entraide médicale "${activeGroup.nom}" sur AllFor-One !\n\n1. Ouvre le site : ${window.location.origin}\n2. Clique sur "Rejoindre un groupe"\n3. Entre le code : ${activeGroup.code_invitation}`);
+      window.open(`https://wa.me{msg}`, '_blank');
+    }
+
+    function switchGroupTab(tab) {
+      ['cagnottes', 'annonces', 'membres'].forEach(t => {
+        document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
+        document.getElementById(`gtab-${t}`).className = t === tab ? 'flex-1 py-2.5 rounded-xl bg-white text-emeraldbrand-800 shadow-sm transition' : 'flex-1 py-2.5 rounded-xl text-slate-600 transition';
+      });
+    }
+
+    async function refreshGroupData() {
+      const { data: membres } = await sb.from('membres_groupe').select('*, profils(prenom, nom, email, pseudo)').eq('groupe_id', activeGroup.id).order('points_merite', { ascending: false });
+      
+      document.getElementById('sub-member-count').textContent = membres.length;
+      document.getElementById('sub-total-amount').textContent = membres.length * 200;
+
+      document.getElementById('membres-list').innerHTML = membres.map(m => `
+        <div class="bg-white p-3.5 rounded-2xl border border-slate-200/80 flex items-center justify-between shadow-sm">
+          <div>
+            <p class="font-bold text-sm text-slate-900">${m.profils.pseudo}</p>
+            ${isGroupChef ? `<p class="text-[11px] text-slate-500 mt-0.5">Identité : ${m.profils.prenom} ${m.profils.nom} • ${m.profils.email}</p>` : ''}
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="bg-amber-100 text-amber-900 text-xs font-extrabold px-2.5 py-1 rounded-xl">⭐ ${m.points_merite} pts</span>
+            ${isGroupChef && m.user_id !== currentUser.id ? `<button onclick="excludeMember('${m.id}')" class="bg-red-50 text-red-600 hover:bg-red-600 hover:text-white text-[11px] font-bold px-2.5 py-1 rounded-xl transition">Exclure</button>` : ''}
+          </div>
+        </div>
+      `).join('');
+
+      const { data: cagnottes } = await sb.from('cagnottes').select('*, profils(prenom, nom, pseudo)').eq('groupe_id', activeGroup.id).order('created_at', { ascending: false });
+
+      const pending = cagnottes.filter(c => c.statut === 'en_attente');
+      const active = cagnottes.filter(c => c.statut === 'ouverte');
+
+      const badge = document.getElementById('pending-count');
+      badge.textContent = pending.length;
+      badge.classList.toggle('hidden', pending.length === 0 || !isGroupChef);
+
+      document.getElementById('cagnottes-list').innerHTML = active.length === 0
+        ? `<p class="text-xs text-slate-400 text-center py-6">Aucune cagnotte ouverte actuellement.</p>`
+        : active.map(c => {
+            const pct = Math.min(100, Math.round((c.montant_collecte / c.montant_cible) * 100));
+            return `
+              <div class="bg-white rounded-3xl p-5 shadow-soft border border-slate-200/80 space-y-3.5">
+                <div class="flex justify-between items-start">
+                  <div>
+                    <span class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emeraldbrand-50 text-emeraldbrand-700">${c.type_demande}</span>
+                    <h4 class="font-extrabold text-sm text-slate-900 mt-1.5">${c.profils.pseudo}</h4>
+                    ${isGroupChef ? `<p class="text-[11px] text-amber-700 font-semibold">Identité (Chef seul) : ${c.profils.prenom} ${c.profils.nom}</p>` : ''}
+                  </div>
+                  <span class="text-base font-extrabold text-emeraldbrand-700">${pct}%</span>
+                </div>
+                <p class="text-xs text-slate-600 bg-slate-50 p-3.5 rounded-2xl leading-relaxed">${c.description}</p>
+                ${c.tel_pharmacien ? `<p class="text-xs text-slate-600">🏥 Pharmacien : <strong>${c.tel_pharmacien}</strong></p>` : ''}
+                ${c.photo_url ? `<a href="${c.photo_url}" target="_blank" class="inline-flex items-center gap-1 text-xs font-bold text-emeraldbrand-700 underline">📄 Voir la photo de l'ordonnance</a>` : ''}
+                
+                <div>
+                  <div class="flex justify-between text-xs font-bold mb-1.5">
+                    <span class="text-emeraldbrand-800">${c.montant_collecte.toLocaleString()} FCFA</span>
+                    <span class="text-slate-500">Objectif : ${c.montant_cible.toLocaleString()} FCFA</span>
+                  </div>
+                  <div class="w-full bg-slate-100 h-3 rounded-full overflow-hidden">
+                    <div class="bg-emeraldbrand-600 h-full rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+                  </div>
+                </div>
+
+                <div class="bg-sky-50 border border-sky-200/80 rounded-2xl p-3 text-xs text-sky-950">
+                  💸 Cotisez via <strong>Wave</strong> au chef de groupe : <strong class="font-mono select-all">${activeGroup.wave_chef}</strong> (50 pts / 100 FCFA).
+                </div>
+
+                         ${isGroupChef ? `
+                  <div class="pt-3 border-t border-slate-100 space-y-2.5">
+                    <div class="flex gap-2">
+                      <select id="donor-${c.id}" class="flex-1 text-xs border border-slate-200 rounded-xl px-2.5 py-2 bg-white">
+                        ${membres.map(m => `<option value="${m.user_id}">${m.profils.prenom} ${m.profils.nom} (${m.profils.pseudo})</option>`).join('')}
+                      </select>
+                      <input type="number" id="amount-${c.id}" placeholder="FCFA" step="100" min="100" class="w-24 text-xs border border-slate-200 rounded-xl px-2.5 py-2" />
+                      <button onclick="recordDonation('${c.id}')" class="bg-emeraldbrand-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl">+ Valider</button>
+                    </div>
+                    <button onclick="closeCagnotte('${c.id}')" class="w-full bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold py-2.5 rounded-xl transition">🔒 Fermer la cagnotte</button>
+                  </div>
+                ` : ''}
+              </div>`;
+          }).join('');
+
+      document.getElementById('annonces-list').innerHTML = pending.length === 0
+        ? `<p class="text-xs text-slate-400 text-center py-6">Aucune annonce en attente.</p>`
+        : pending.map(c => `
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 space-y-2.5 shadow-sm">
+            <div class="flex justify-between items-center">
+              <span class="text-xs font-extrabold text-slate-900">${isGroupChef ? `${c.profils.prenom} ${c.profils.nom} (${c.profils.pseudo})` : c.profils.pseudo}</span>
+              <span class="text-xs font-extrabold text-emeraldbrand-700">${c.montant_cible.toLocaleString()} FCFA</span>
+            </div>
+            <p class="text-xs text-slate-600">${c.description}</p>
+            ${c.photo_url ? `<a href="${c.photo_url}" target="_blank" class="block text-xs font-bold text-emeraldbrand-700 underline">📄 Vérifier l'ordonnance</a>` : ''}
+            ${isGroupChef ? `
+              <div class="flex gap-2 pt-2">
+                <button onclick="unlockCagnotte('${c.id}')" class="flex-1 bg-emeraldbrand-700 text-white text-xs font-bold py-2.5 rounded-xl shadow-sm">🔓 Débloquer la cagnotte</button>
+                <button onclick="closeCagnotte('${c.id}')" class="px-3.5 bg-red-50 text-red-600 text-xs font-bold py-2.5 rounded-xl">Refuser</button>
+              </div>
+            ` : `<span class="inline-block text-[11px] text-amber-600 font-bold">⏳ En attente d'approbation du chef</span>`}
+          </div>
+        `).join('');
+    }
+
+    async function submitMedicalRequest(e) {
+      e.preventDefault();
+      const type_demande = document.getElementById('req-type').value;
+      const montant_cible = parseInt(document.getElementById('req-amount').value);
+      const description = document.getElementById('req-desc').value.trim();
+      const tel_pharmacien = document.getElementById('req-pharma-phone').value.trim();
+      const photoFile = document.getElementById('req-photo').files[0];
+
+      let photo_url = null;
+      if (photoFile) {
+        const fileName = `${Date.now()}_${photoFile.name}`;
+        const { data: up } = await sb.storage.from('ordonnances').upload(fileName, photoFile);
+        if (up) {
+          const { data: pub } = sb.storage.from('ordonnances').getPublicUrl(fileName);
+          photo_url = pub.publicUrl;
+        }
+      }
+
+      await sb.from('cagnottes').insert([{
+        groupe_id: activeGroup.id,
+        demandeur_id: currentUser.id,
+        type_demande,
+        description,
+        tel_pharmacien,
+        photo_url,
+        montant_cible,
+        statut: 'en_attente'
+      }]);
+
+      closeModal('modal-new-request');
+      showToast("Annonce envoyée au chef de groupe !");
+      refreshGroupData();
+    }
+
+    async function unlockCagnotte(id) {
+      await sb.from('cagnottes').update({ statut: 'ouverte' }).eq('id', id);
+      showToast("Cagnotte débloquée pour tout le groupe !");
+      refreshGroupData();
+    }
+
+    async function closeCagnotte(id) {
+      await sb.from('cagnottes').update({ statut: 'fermee' }).eq('id', id);
+      showToast("Cagnotte fermée.");
+      refreshGroupData();
+    }
+
+    async function recordDonation(cagnotteId) {
+      const donateurId = document.getElementById(`donor-${cagnotteId}`).value;
+      const montant = parseInt(document.getElementById(`amount-${cagnotteId}`).value);
+      if (!montant || montant < 100) return showToast("Minimum 100 FCFA.");
+
+      const { error } = await sb.rpc('enregistrer_don', {
+        p_cagnotte_id: cagnotteId,
+        p_groupe_id: activeGroup.id,
+        p_donateur_id: donateurId,
+        p_montant: montant
+      });
+
+      if (error) return showToast("Erreur lors de l'enregistrement.");
+      showToast(`Cotisation validée (+${Math.floor(montant / 100) * 50} pts) !`);
+      refreshGroupData();
+    }
+
+    async function excludeMember(membreRowId) {
+      if (!confirm("Exclure définitivement ce membre du groupe ?")) return;
+      await sb.from('membres_groupe').delete().eq('id', membreRowId);
+      showToast("Membre exclu.");
+      refreshGroupData();
+    }
+
+    async function declareSubscriptionPayment() {
+      const nb = parseInt(document.getElementById('sub-member-count').textContent);
+      await sb.from('paiements_abonnement').insert([{
+        groupe_id: activeGroup.id,
+        chef_id: currentUser.id,
+        nb_membres: nb,
+        montant_total: nb * 200
+      }]);
+      closeModal('modal-subscription');
+      showToast("Versement signalé à l'administrateur !");
+    }
+
+    initAuth();
   </script>
 </body>
 </html>
